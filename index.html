@@ -1,0 +1,2021 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alesis MidiVerb 4 - Editor & Librarian</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --theme-color: #ff4e00;
+        --bg-color: #0a0b0e;
+        --panel-bg: linear-gradient(180deg, #1a1d24 0%, #111318 100%);
+        --text-main: #d1d5db;
+        --text-muted: #71717a;
+        --active-bg: rgba(255, 78, 0, 0.15);
+        --active-border: rgba(255, 78, 0, 0.8);
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        font-family:
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+      }
+      h1 {
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+        margin-top: 0;
+      }
+      p.subtitle {
+        color: var(--text-muted);
+        margin-top: 0;
+        font-size: 10px;
+        font-family: "JetBrains Mono", monospace;
+        text-transform: uppercase;
+        margin-bottom: 24px;
+        opacity: 0.5;
+      }
+      h2 {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 0;
+        color: var(--text-muted);
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .row {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .col {
+        flex: 1;
+        min-width: 320px;
+      }
+      .panel {
+        background: var(--panel-bg);
+        border-radius: 12px;
+        padding: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 12px;
+        flex: 1;
+      }
+      .form-group label {
+        font-size: 9px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        color: var(--text-main);
+        font-family: "JetBrains Mono", monospace;
+        opacity: 0.8;
+        font-weight: normal;
+      }
+      .form-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+      }
+
+      select,
+      input[type="number"],
+      input[type="text"] {
+        background: #000;
+        color: #fff;
+        border: 1px solid #3f3f46;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-family: "JetBrains Mono", monospace;
+        outline: none;
+        width: 100%;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+      }
+      select:focus,
+      input:focus {
+        border-color: var(--theme-color);
+      }
+
+      button {
+        background: var(--theme-color);
+        color: #000;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 4px;
+        font-size: 10px;
+        text-transform: uppercase;
+        box-shadow: 0 0 10px rgba(255, 78, 0, 0.2);
+      }
+      button:hover {
+        background: #ff6a2b;
+        box-shadow: 0 0 15px rgba(255, 78, 0, 0.4);
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button.secondary {
+        background: #27272a;
+        color: #d1d5db;
+        border: 1px solid #3f3f46;
+        box-shadow: none;
+      }
+      button.secondary:hover {
+        background: #3f3f46;
+        border-color: #52525b;
+        color: #fff;
+      }
+
+      .sliders-container {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 10px 0;
+        scrollbar-width: thin;
+        scrollbar-color: #333 #000;
+      }
+      .sliders-container::-webkit-scrollbar {
+        height: 6px;
+      }
+      .sliders-container::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+
+      .slider-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        min-width: 44px;
+        background: transparent;
+        border: none;
+      }
+      .slider-group input[type="range"] {
+        -webkit-appearance: slider-vertical;
+        writing-mode: horizontal-tb;
+        width: 8px;
+        height: 220px;
+        margin: 10px 0;
+        cursor: pointer;
+        accent-color: var(--theme-color);
+        background: #050608;
+        border-radius: 4px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+      }
+      .slider-group input[type="range"]::-moz-range-track {
+        background: #050608;
+      }
+
+      .slider-label {
+        font-size: 9px;
+        color: var(--text-muted);
+        font-family: "JetBrains Mono", monospace;
+        opacity: 0.5;
+        transition: 0.2s;
+      }
+      .slider-group:hover .slider-label {
+        opacity: 1;
+        color: var(--theme-color);
+        text-shadow: 0 0 10px rgba(255, 78, 0, 0.5);
+      }
+
+      .slider-value {
+        font-size: 10px;
+        color: var(--theme-color);
+        font-family: "JetBrains Mono", monospace;
+        background: #000;
+        padding: 4px 0;
+        border-radius: 3px;
+        width: 36px;
+        text-align: center;
+        border: 1px solid #27272a;
+        transition: 0.2s;
+      }
+
+      .slider-group:hover .slider-value,
+      .slider-group input[type="range"]:focus + .slider-value {
+        border-color: rgba(255, 78, 0, 0.5);
+        box-shadow: 0 0 15px rgba(255, 78, 0, 0.3);
+      }
+
+      #console {
+        background: #000;
+        color: #4ade80;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        height: 160px;
+        overflow-y: auto;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #27272a;
+        line-height: 1.4;
+        scrollbar-width: thin;
+        scrollbar-color: #333 #000;
+      }
+      #console::-webkit-scrollbar {
+        width: 6px;
+      }
+      #console::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+
+      @keyframes highlight-rx {
+        0% {
+          background: rgba(74, 222, 128, 0.2);
+          text-shadow: 0 0 8px rgba(74, 222, 128, 0.8);
+        }
+        100% {
+          background: transparent;
+          text-shadow: none;
+        }
+      }
+      @keyframes highlight-tx {
+        0% {
+          background: rgba(96, 165, 250, 0.2);
+        }
+        100% {
+          background: transparent;
+        }
+      }
+      .log-entry {
+        margin-bottom: 2px;
+        padding: 2px 4px;
+        border-radius: 4px;
+        border-left: 2px solid transparent;
+      }
+      .log-entry.log-rx {
+        animation: highlight-rx 1.5s ease-out;
+        border-left-color: rgba(74, 222, 128, 0.5);
+      }
+      .log-entry.log-tx {
+        animation: highlight-tx 1s ease-out;
+        border-left-color: rgba(96, 165, 250, 0.3);
+      }
+
+      .time {
+        color: #52525b;
+        margin-right: 8px;
+      }
+      .rx {
+        color: #4ade80;
+      }
+      .tx {
+        color: #60a5fa;
+      }
+      .warn {
+        color: #ef4444;
+        font-weight: bold;
+      }
+      .sys {
+        color: #a1a1aa;
+      }
+
+      #sync-veil {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(4px);
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--theme-color);
+        font-family: "JetBrains Mono", monospace;
+      }
+      .spinner {
+        width: 48px;
+        height: 48px;
+        border: 4px solid rgba(255, 78, 0, 0.2);
+        border-top-color: var(--theme-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 16px;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 32px;
+        height: 18px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider-toggle {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #3f3f46;
+        transition: 0.4s;
+        border-radius: 34px;
+      }
+      .slider-toggle:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        left: 2px;
+        bottom: 2px;
+        background-color: white;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+      input:checked + .slider-toggle {
+        background-color: var(--theme-color);
+        box-shadow: 0 0 8px rgba(255, 78, 0, 0.5);
+      }
+      input:checked + .slider-toggle:before {
+        transform: translateX(14px);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="sync-veil">
+      <div class="spinner"></div>
+      <h2
+        id="sync-veil-text"
+        style="color: var(--theme-color); font-size: 14px; letter-spacing: 2px"
+      >
+        SYNCING MIDI...
+      </h2>
+    </div>
+
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        flex-wrap: wrap;
+        gap: 20px;
+      "
+    >
+      <!-- LOGO & TITLE -->
+      <div style="display: flex; gap: 16px; align-items: center">
+        <div
+          style="
+            background: var(--theme-color);
+            color: #000;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            box-shadow: 0 0 15px rgba(255, 78, 0, 0.3);
+          "
+        >
+          MV4
+        </div>
+        <div
+          style="display: flex; flex-direction: column; justify-content: center"
+        >
+          <h1 style="font-size: 20px">
+            ALESIS
+            <span style="font-weight: 400; opacity: 0.6"
+              >// MIDIVERB 4 CONTROL PANEL</span
+            >
+          </h1>
+          <p class="subtitle" style="margin-bottom: 0; font-size: 11px">
+            Studio Environment // WebMIDI SysEx Edition
+          </p>
+        </div>
+      </div>
+
+      <!-- COMPACT MIDI SETUP -->
+      <div
+        style="
+          display: flex;
+          align-items: center;
+          background: #000;
+          padding: 12px 16px;
+          border-radius: 8px;
+          border: 1px solid #27272a;
+          gap: 16px;
+          flex-wrap: wrap;
+        "
+      >
+        <div style="display: flex; flex-direction: column">
+          <label
+            style="
+              font-size: 9px;
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              color: var(--text-muted);
+              margin-bottom: 4px;
+            "
+            >MIDI IN</label
+          >
+          <select
+            id="midi-in"
+            onchange="selectMidiIn(this.value)"
+            style="width: 140px; padding: 4px 6px; font-size: 10px"
+          ></select>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <label
+            style="
+              font-size: 9px;
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              color: var(--text-muted);
+              margin-bottom: 4px;
+            "
+            >MIDI OUT</label
+          >
+          <select
+            id="midi-out"
+            onchange="selectMidiOut(this.value)"
+            style="width: 140px; padding: 4px 6px; font-size: 10px"
+          ></select>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <label
+            style="
+              font-size: 9px;
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              color: var(--text-muted);
+              margin-bottom: 4px;
+            "
+            >CH</label
+          >
+          <input
+            type="number"
+            id="midi-channel"
+            min="1"
+            max="16"
+            value="1"
+            onchange="updateMidiChannel()"
+            style="width: 40px; padding: 4px 6px; font-size: 10px"
+          />
+        </div>
+        <div
+          style="
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            border-left: 1px solid #27272a;
+            padding-left: 16px;
+          "
+        >
+          <span
+            style="
+              font-size: 9px;
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              color: var(--text-muted);
+              margin-bottom: 6px;
+            "
+            >STATUS</span
+          >
+          <div style="display: flex; gap: 6px; align-items: center">
+            <span
+              id="midi-status-text"
+              style="
+                font-size: 10px;
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                color: #ef4444;
+                font-weight: bold;
+              "
+              >DISCONNECTED</span
+            >
+            <div
+              id="midi-status-indicator"
+              style="
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: #ef4444;
+                box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+              "
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN EDITOR ROW -->
+    <div class="row" style="align-items: stretch">
+      <!-- REALTIME EDITOR -->
+      <div class="col panel" style="flex: 2">
+        <h2
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: none;
+            padding-bottom: 0;
+          "
+        >
+          <span style="font-size: 11px">1. REALTIME EDITOR (EDIT BUFFER)</span>
+          <div style="display: flex; gap: 8px">
+            <button
+              class="secondary"
+              onclick="requestEditBuffer()"
+              style="font-size: 9px; padding: 6px 10px"
+            >
+              REQ. BUFFER
+            </button>
+            <button
+              class="secondary"
+              onclick="requestSingleProgram()"
+              style="font-size: 9px; padding: 6px 10px"
+            >
+              REQ. CURRENT PRG
+            </button>
+          </div>
+        </h2>
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 0 4px;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 8px">
+            <label
+              style="
+                font-size: 10px;
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                font-weight: bold;
+                color: var(--text-muted);
+                opacity: 0.8;
+              "
+              >LIVE UPDATE (AUTO SEND):</label
+            >
+            <label class="switch">
+              <input
+                type="checkbox"
+                id="live-sync-toggle"
+                checked
+                onchange="toggleLiveSync()"
+              />
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+          <button
+            id="send-changes-btn"
+            class="primary"
+            style="
+              display: none;
+              padding: 6px 16px;
+              font-size: 10px;
+              height: 28px;
+            "
+            onclick="forceDispatchBuffer()"
+          >
+            SEND CHANGES TO MV4
+          </button>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #27272a;
+            margin-bottom: 20px;
+          "
+        >
+          <div style="display: flex; flex-direction: column">
+            <label
+              style="
+                font-size: 9px;
+                color: var(--text-muted);
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                margin-bottom: 6px;
+              "
+              >PATCH NAME (8 CHAR)</label
+            >
+            <input
+              type="text"
+              id="patch-name"
+              maxlength="8"
+              onchange="onNameChange()"
+              placeholder="NAME"
+              style="
+                width: 140px;
+                font-size: 14px;
+                font-weight: bold;
+                padding: 8px 12px;
+                letter-spacing: 3px;
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                text-transform: uppercase;
+              "
+            />
+          </div>
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              flex: 1;
+              min-width: 200px;
+            "
+          >
+            <label
+              style="
+                font-size: 9px;
+                color: var(--text-muted);
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                margin-bottom: 6px;
+              "
+              >ALGORITHM (0-31)</label
+            >
+            <select
+              id="patch-config"
+              onchange="onConfigChange()"
+              style="padding: 8px 12px; font-size: 12px; height: 100%"
+            ></select>
+          </div>
+          <div
+            id="algo-visualizer"
+            style="
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background: #111;
+              padding: 8px 16px;
+              border-radius: 6px;
+              border: 1px solid #3f3f46;
+              color: var(--theme-color);
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              min-width: 180px;
+            "
+          >
+            <div
+              id="algo-vis-name"
+              style="
+                font-size: 11px;
+                font-weight: bold;
+                margin-bottom: 4px;
+                letter-spacing: 0.05em;
+              "
+            >
+              [ CONCERT HALL ]
+            </div>
+            <div
+              id="algo-vis-type"
+              style="font-size: 9px; color: var(--text-main); opacity: 0.7"
+            >
+              Single (Mono In -> Stereo Out)
+            </div>
+          </div>
+        </div>
+
+        <div class="sliders-container" id="sliders-container">
+          <!-- Generado dinamicamente via JS -->
+        </div>
+      </div>
+
+      <!-- PROGRAM CHANGE & LIBRARIAN SIDEBAR -->
+      <div
+        class="col panel"
+        style="flex: 1; min-width: 280px; display: flex; flex-direction: column"
+      >
+        <h2 style="font-size: 11px">2. PROGRAM CONTROL & LIBRARY</h2>
+
+        <div
+          style="
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #27272a;
+            margin-bottom: 20px;
+          "
+        >
+          <div class="form-group" style="margin-bottom: 12px">
+            <label>Load from Bank</label>
+            <select id="bank-select" style="padding: 8px">
+              <option value="0">Preset Bank (0)</option>
+              <option value="1">User Bank (1)</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 12px; align-items: flex-end">
+            <div class="form-group" style="margin-bottom: 0; flex: 1">
+              <label>Program Num</label>
+              <input
+                type="number"
+                id="pc-select"
+                min="0"
+                max="127"
+                value="0"
+                style="padding: 8px; font-size: 14px; font-weight: bold"
+              />
+            </div>
+            <button
+              onclick="sendProgramChange()"
+              style="padding: 8px 16px; height: 38px"
+            >
+              Load Prg
+            </button>
+          </div>
+        </div>
+
+        <div
+          style="
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #27272a;
+            margin-bottom: 20px;
+          "
+        >
+          <label
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              opacity: 0.8;
+              margin-bottom: 8px;
+              display: block;
+            "
+            >Save Current Edit Buffer</label
+          >
+          <button onclick="storeProgram()" style="width: 100%; padding: 10px; margin-bottom: 12px;">
+            Store to User Bank (Device)
+          </button>
+          
+          <div style="border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 16px -16px 0 -16px; padding: 16px 16px 0 16px;">
+            <label
+              style="
+                font-size: 9px;
+                color: var(--text-muted);
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                opacity: 0.8;
+                margin-bottom: 8px;
+                display: block;
+              "
+              >Local Presets & JSON Files</label
+            >
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <button class="secondary" onclick="saveToLocalLibrary()" style="flex: 1; padding: 6px 4px; font-size: 9px;">SAVE AS</button>
+              <button class="secondary" onclick="exportEditBufferJSON()" style="flex: 1; padding: 6px 4px; font-size: 9px;">EXP. JSON</button>
+              <button class="secondary" onclick="document.getElementById('import-json-file').click()" style="flex: 1; padding: 6px 4px; font-size: 9px;">IMP. JSON</button>
+              <input type="file" id="import-json-file" style="display: none" accept=".json" onchange="importEditBufferJSON(event)" />
+            </div>
+            
+            <div style="display: flex; gap: 8px;">
+              <select id="local-presets-select" style="flex: 1; padding: 6px;" onchange="loadFromLocalLibrary(this.value)">
+                <option value="">-- Local Saved Presets --</option>
+              </select>
+              <button class="secondary" onclick="deleteLocalLibraryPreset()" style="padding: 6px 8px; color: #ef4444; font-weight: bold;" title="Delete Local Preset">X</button>
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+          "
+        >
+          <label
+            style="
+              font-size: 9px;
+              color: var(--text-muted);
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+              opacity: 0.8;
+              margin-bottom: 12px;
+              display: block;
+            "
+            >Global Bank Management (128 User Prg)</label
+          >
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+            <button class="secondary" onclick="requestAllUserPrograms()">
+              Req. All
+            </button>
+            <button
+              class="secondary"
+              onclick="sendBankToDevice()"
+              style="color: var(--theme-color)"
+            >
+              Tx Bank
+            </button>
+            <button
+              class="secondary"
+              onclick="document.getElementById('bank-file').click()"
+            >
+              Load .syx
+            </button>
+            <button class="secondary" onclick="saveBankToFile()">
+              Save .syx
+            </button>
+            <input
+              type="file"
+              id="bank-file"
+              style="display: none"
+              accept=".syx"
+              onchange="loadBankFromFile(event)"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom: 20px">
+      <div
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          margin-bottom: 15px;
+          flex-wrap: wrap;
+          gap: 15px;
+        "
+      >
+        <h2 style="border: none; margin: 0; padding: 0; font-size: 11px">
+          3. LIBRARY EXPLORER (128 USER PROGRAMS)
+        </h2>
+      </div>
+      <div
+        id="library-grid"
+        style="
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+          gap: 8px;
+          max-height: 400px;
+          overflow-y: auto;
+          padding-right: 8px;
+        "
+      >
+        <!-- Program grid items will be injected here -->
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size: 11px; margin-bottom: 8px; border-bottom: none">
+        4. HARDWARE MONITOR & LOGS (HEX)
+      </h2>
+      <div
+        id="console"
+        style="
+          background: #000;
+          border: 1px solid #27272a;
+          padding: 12px;
+          border-radius: 8px;
+          font-family: &quot;JetBrains Mono&quot;, monospace;
+          font-size: 10px;
+          height: 160px;
+          overflow-y: auto;
+          color: #a1a1aa;
+        "
+      ></div>
+    </div>
+
+    <script>
+      /**
+       * ----------------------------------------------------
+       * FUNÇÕES DE CONVERSÃO - MÉTODOS DE PARSING CRÍTICO
+       * BYTES <-> NIBBLES
+       * ----------------------------------------------------
+       *
+       * O processador Alesis MidiVerb 4 requer que dados de carga útil (payload), cujo
+       * valor possa ultrapassar o range 7-bits natural do MIDI (0-127), sejam transmitidos
+       * de forma "níblizada" no corpo da mensagem System Exclusive.
+       *
+       * Isso significa que 1 Byte original (8 bits de 0-255) é fracionado em 2 Bytes MIDI (Nibbles de 4 bits).
+       * Exemplo: Valor Original = 205 (0xCD em HEX = 1100 1101 em bit)
+       * -> High Nibble (Bits 4-7): 0x0C = 12
+       * -> Low Nibble  (Bits 0-3): 0x0D = 13
+       * Total enviado via SysEx: [0x0C, 0x0D] (ocuparão os dois primeiros slots ao invés de um).
+       */
+
+      // Extração de 25 Bytes do Array de 50 Nibbles nativo do SysEx RX (Recepção)
+      function decodePayloadToBuffer(nibblesArray) {
+        for (let i = 0; i < 25; i++) {
+          // O primeiro nibble recebido contém os 4 bits mais significativos
+          const highNibble = nibblesArray[i * 2];
+          // O segundo nibble recebido contém os 4 bits menos significativos
+          const lowNibble = nibblesArray[i * 2 + 1];
+
+          // Remontagem: Desloca o High Nibble 4 bits pra esquerda e faz OR com o Low mascarado (segurança 0x0F)
+          currentEditBuffer[i] = (highNibble << 4) | (lowNibble & 0x0f);
+        }
+        refreshUIFromBuffer();
+      }
+
+      // Geração do Array de 50 Nibbles a partir do Estado de 25 Bytes locais (Transmissão)
+      function encodeBufferToPayload() {
+        const payloadNibbles = new Uint8Array(50);
+        for (let i = 0; i < 25; i++) {
+          const byteOrig = currentEditBuffer[i];
+
+          // Bits 4-7 puxados pra base via Bitshift (>>) convertidos no primeiro dado
+          payloadNibbles[i * 2] = (byteOrig >> 4) & 0x0f;
+          // Bits 0-3 adquiridos mascarando os bits altos (AND 0x0F)
+          payloadNibbles[i * 2 + 1] = byteOrig & 0x0f;
+        }
+        return payloadNibbles;
+      }
+
+      // --- Variáveis de Estado de Aplicação ---
+      let midiAccess = null;
+      let inputPort = null;
+      let outputPort = null;
+      let midiChannel = 0; // Internamente 0 a 15 (offset 1 do canal escolhido 1-16)
+
+      // Buffer local de hardware - O Edit Buffer possui 25 Bytes de carga útil na MidiVerb 4:
+      // Byte 0: Identificador da Configuração / Algoritmo selecionado (0-31)
+      // Byte 1 a 8: Nome do Programa em formato ASCII de 8 posições (ex: "My Echo ")
+      // Byte 9 a 24: Array bruto de 16 parâmetros internos da máquina variando de 0 a 255.
+      let currentEditBuffer = new Uint8Array(25);
+      let currentBankData = null;
+
+      const F_PCT = (v) => Math.round((v / 255) * 100) + "%";
+      const F_MS = (max) => (v) => Math.round((v / 255) * max) + "ms";
+      const F_HZ_LPF = (v) => {
+        if (v === 255) return "OFF";
+        return Math.max(59, Math.round((v / 254) * 36200)) + "Hz";
+      };
+      const F_RAW = (v) => v.toString().padStart(3, "0");
+      const F_PM = (max) => (v) => {
+        const mapped = Math.round((v / 255) * (max * 2)) - max;
+        return (mapped > 0 ? "+" : "") + mapped;
+      };
+      const F_WAVE = (v) => (v < 128 ? "SINE" : "TRI");
+
+      const commonReverb = [
+        { n: "Decay", f: F_RAW },
+        { n: "LPF", f: F_HZ_LPF },
+        { n: "Pre-Dly", f: F_MS(250) },
+        { n: "Pre-Mix", f: F_PCT },
+        { n: "Density", f: F_PCT },
+        { n: "Diffusion", f: F_PCT },
+        { n: "Low Damp", f: F_HZ_LPF },
+        { n: "Hi Damp", f: F_HZ_LPF },
+        { n: "Gate", f: (v) => (v === 0 ? "OFF" : F_PCT(v)) },
+        { n: null },
+        { n: "Hold", f: F_MS(500) },
+        { n: "Release", f: F_MS(500) },
+        { n: "Swirl", f: F_PCT },
+        { n: null },
+        { n: null },
+        { n: "Mix", f: F_PCT },
+      ];
+
+      const commonDelay = [
+        { n: "Tap", f: F_RAW },
+        { n: "100ms", f: F_RAW },
+        { n: "10ms", f: F_RAW },
+        { n: "1ms", f: F_RAW },
+        { n: "Feedback", f: F_PCT },
+        { n: "Lo Cut", f: F_HZ_LPF },
+        { n: "Hi Cut", f: F_HZ_LPF },
+        { n: "Mix", f: F_PCT },
+        { n: null },
+        { n: null },
+        { n: null },
+        { n: null },
+        { n: null },
+        { n: null },
+        { n: null },
+        { n: null },
+      ];
+
+      const ALGORITHMS = [
+        { name: "CONCERT HALL", type: "Single", p: commonReverb },
+        { name: "REAL ROOM", type: "Single", p: commonReverb },
+        { name: "AMBIENCE", type: "Single", p: commonReverb },
+        { name: "PLATE REVERB", type: "Single", p: commonReverb },
+        {
+          name: "NONLINEAR",
+          type: "Single",
+          p: [
+            { n: "Time", f: F_MS(600) },
+            { n: "LPF", f: F_HZ_LPF },
+            { n: "Pre-Dly", f: F_MS(250) },
+            { n: "Pre-Mix", f: F_PCT },
+            { n: "Direction", f: (v) => (v < 128 ? "FWD" : "REV") },
+            { n: "Density", f: F_PCT },
+            { n: "Diffusion", f: F_PCT },
+            { n: "Mix", f: F_PCT },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+          ],
+        },
+        { name: "MONO DELAY", type: "Single", p: commonDelay },
+        {
+          name: "STEREO DELAY",
+          type: "Single",
+          p: [
+            { n: "L Tap", f: F_RAW },
+            { n: "L 100ms", f: F_RAW },
+            { n: "L 10ms", f: F_RAW },
+            { n: "L 1ms", f: F_RAW },
+            { n: "R Tap", f: F_RAW },
+            { n: "R 100ms", f: F_RAW },
+            { n: "R 10ms", f: F_RAW },
+            { n: "R 1ms", f: F_RAW },
+            { n: "L Fdbk", f: F_PCT },
+            { n: null },
+            { n: null },
+            { n: "R Fdbk", f: F_PCT },
+            { n: "Lo Cut", f: F_HZ_LPF },
+            { n: null },
+            { n: "Hi Cut", f: F_HZ_LPF },
+            { n: "Mix", f: F_PCT },
+          ],
+        },
+        { name: "PING PONG DELAY", type: "Single", p: commonDelay },
+        {
+          name: "MULTI TAP DELAY",
+          type: "Single",
+          p: [
+            { n: "Time 1", f: F_MS(250) },
+            { n: "Level 1", f: F_PCT },
+            { n: "Pan 1", f: F_PM(50) },
+            { n: "Fdbk 1", f: F_PCT },
+            { n: "Time 2", f: F_MS(250) },
+            { n: "Level 2", f: F_PCT },
+            { n: "Pan 2", f: F_PM(50) },
+            { n: "Fdbk 2", f: F_PCT },
+            { n: "Time 3", f: F_MS(250) },
+            { n: "Level 3", f: F_PCT },
+            { n: "Pan 3", f: F_PM(50) },
+            { n: "Fdbk 3", f: F_PCT },
+            { n: "MasterFdbk", f: F_PCT },
+            { n: "Lo Cut", f: F_HZ_LPF },
+            { n: "Hi Cut", f: F_HZ_LPF },
+            { n: "Mix", f: F_PCT },
+          ],
+        },
+        {
+          name: "BPM MONO DELAY",
+          type: "Single",
+          p: [
+            { n: "Tempo", f: F_RAW },
+            { n: null },
+            { n: "Note", f: F_RAW },
+            { n: "Fdbk", f: F_PCT },
+            { n: "Lo Cut", f: F_HZ_LPF },
+            { n: null },
+            { n: "Hi Cut", f: F_HZ_LPF },
+            { n: "Mix", f: F_PCT },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+          ],
+        },
+        {
+          name: "DELAY:DELAY",
+          type: "Dual Mono",
+          p: [
+            { n: "Dly1 Tap", f: F_RAW },
+            { n: "Dly1 100ms", f: F_RAW },
+            { n: "Dly1 10ms", f: F_RAW },
+            { n: "Dly1 1ms", f: F_RAW },
+            { n: "Dly1 Fdbk", f: F_PCT },
+            { n: "Dly1 Lo", f: F_HZ_LPF },
+            { n: "Dly1 Hi", f: F_HZ_LPF },
+            { n: "Dly1 Mix", f: F_PCT },
+            { n: "Dly2 Tap", f: F_RAW },
+            { n: "Dly2 100ms", f: F_RAW },
+            { n: "Dly2 10ms", f: F_RAW },
+            { n: "Dly2 1ms", f: F_RAW },
+            { n: "Dly2 Fdbk", f: F_PCT },
+            { n: "Dly2 Lo", f: F_HZ_LPF },
+            { n: "Dly2 Hi", f: F_HZ_LPF },
+            { n: "Dly2 Mix", f: F_PCT },
+          ],
+        },
+        {
+          name: "STEREO CHORUS",
+          type: "Single",
+          p: [
+            { n: "Rate", f: (v) => (v / 25).toFixed(1) + "Hz" },
+            { n: null },
+            { n: "Depth", f: F_RAW },
+            { n: "Fdbk", f: F_PM(99) },
+            { n: "L PreDly", f: F_MS(255) },
+            { n: null },
+            { n: "R PreDly", f: F_MS(255) },
+            { n: "Mix", f: F_PCT },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+            { n: null },
+          ],
+        },
+        { name: "QUAD CHORUS", type: "Single" },
+        { name: "CHORUS:CHORUS", type: "Dual Mono" },
+        { name: "STEREO FLANGE", type: "Single" },
+        { name: "FLANGE:FLANGE", type: "Dual Mono" },
+        { name: "LEZLIE->ROOM", type: "Multi Chain" },
+        { name: "STEREOPITCH SHFT", type: "Single" },
+        { name: "PITCH:PITCH", type: "Dual Mono" },
+        { name: "AUTO PAN", type: "Single" },
+        { name: "DELAY->REALROOM", type: "Multi Chain" },
+        { name: "CHORUS->REALROOM", type: "Multi Chain" },
+        { name: "FLANGE->REALROOM", type: "Multi Chain" },
+        { name: "REALROOM->FLANGE", type: "Multi Chain" },
+        { name: "CHORUS->DLY->ROOM", type: "Multi Chain" },
+        { name: "FLANGE->DLY->ROOM", type: "Multi Chain" },
+        { name: "REALROOM+DELAY", type: "Double" },
+        { name: "REALROOM+CHORUS", type: "Double" },
+        { name: "REALROOM+FLANGE", type: "Double" },
+        { name: "CHORUS:DELAY", type: "Dual Mono" },
+        { name: "FLANGE:DELAY", type: "Dual Mono" },
+        { name: "PITCH:DELAY", type: "Dual Mono" },
+      ];
+
+      function formatSliderDisplay(pIndex, value, algoIndex) {
+        const display = document.getElementById(`display-${pIndex}`);
+        const group = document.getElementById(`group-${pIndex}`);
+        if (!display) return;
+
+        let formatted = F_RAW(value);
+        if (algoIndex >= 0 && algoIndex < ALGORITHMS.length) {
+          const algo = ALGORITHMS[algoIndex];
+          if (algo && algo.p && algo.p[pIndex] && algo.p[pIndex].f) {
+            formatted = algo.p[pIndex].f(value);
+          }
+        }
+        display.innerText = formatted;
+      }
+
+      function updateAlgorithmVisualizer(index) {
+        if (index >= 0 && index < ALGORITHMS.length) {
+          const algo = ALGORITHMS[index];
+          document.getElementById("algo-vis-name").innerText =
+            `[ ${algo.name} ]`;
+          document.getElementById("algo-vis-type").innerText = algo.type;
+
+          // Atualizar os 16 sliders
+          for (let i = 0; i < 16; i++) {
+            const label = document.getElementById(`label-${i}`);
+            const group = document.getElementById(`group-${i}`);
+            const slider = document.getElementById(`slider-${i}`);
+            if (algo.p && algo.p[i] && algo.p[i].n) {
+              label.innerText = algo.p[i].n;
+              group.style.opacity = "1";
+              group.style.pointerEvents = "auto";
+              slider.disabled = false;
+            } else {
+              label.innerText = "---";
+              group.style.opacity = "0.2";
+              group.style.pointerEvents = "none";
+              slider.disabled = true;
+            }
+            formatSliderDisplay(i, currentEditBuffer[9 + i], index);
+          }
+        } else {
+          document.getElementById("algo-vis-name").innerText =
+            `[ UNKNOWN (${index}) ]`;
+          document.getElementById("algo-vis-type").innerText = "---";
+        }
+      }
+
+      // Bootstrap
+      document.addEventListener("DOMContentLoaded", () => {
+        // Init Alg dropdown
+        const configSelect = document.getElementById("patch-config");
+        ALGORITHMS.forEach((alg, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.innerText = `[${idx.toString().padStart(2, "0")}] ${alg.name}`;
+          configSelect.appendChild(opt);
+        });
+
+        // Gerar Laboratório de 16 Parâmetros
+        const container = document.getElementById("sliders-container");
+        for (let i = 0; i < 16; i++) {
+          const group = document.createElement("div");
+          group.className = "slider-group";
+          group.id = `group-${i}`;
+
+          const label = document.createElement("div");
+          label.className = "slider-label";
+          label.innerText = `PRM ${i + 1}`;
+          label.id = `label-${i}`;
+
+          const slider = document.createElement("input");
+          slider.type = "range";
+          slider.min = 0;
+          slider.max = 255;
+          slider.value = 0;
+          slider.id = `slider-${i}`;
+          slider.orient = "vertical"; // Otimização para raias limitadas
+          slider.addEventListener("input", (e) =>
+            onParameterSliderChange(i, e.target.value),
+          );
+
+          const valDisplay = document.createElement("div");
+          valDisplay.className = "slider-value";
+          valDisplay.id = `display-${i}`;
+          valDisplay.innerText = "0";
+
+          group.appendChild(label);
+          group.appendChild(slider);
+          group.appendChild(valDisplay);
+          container.appendChild(group);
+        }
+
+        const libraryGrid = document.getElementById("library-grid");
+        for (let i = 0; i < 128; i++) {
+          const prgCard = document.createElement("div");
+          prgCard.id = `lib-prg-${i}`;
+          prgCard.className = "lib-card";
+          prgCard.style.padding = "10px";
+          prgCard.style.background = "#000";
+          prgCard.style.border = "1px solid #27272a";
+          prgCard.style.borderRadius = "6px";
+          prgCard.style.display = "flex";
+          prgCard.style.flexDirection = "column";
+          prgCard.style.cursor = "pointer";
+          prgCard.style.transition = "all 0.2s";
+
+          prgCard.onmouseover = () => {
+            if (!prgCard.classList.contains("active")) {
+              prgCard.style.borderColor = "var(--theme-color)";
+              prgCard.style.transform = "translateY(-1px)";
+            }
+          };
+          prgCard.onmouseout = () => {
+            if (!prgCard.classList.contains("active")) {
+              prgCard.style.borderColor = "#27272a";
+              prgCard.style.transform = "none";
+            }
+          };
+
+          prgCard.onclick = () => {
+            document.getElementById("pc-select").value = i;
+            sendProgramChange();
+            requestSingleProgram();
+            setActiveLibraryProgram(i);
+          };
+
+          const prgNum = document.createElement("div");
+          prgNum.innerText = `PRG ${i.toString().padStart(3, "0")}`;
+          prgNum.style.fontSize = "9px";
+          prgNum.style.color = "var(--text-muted)";
+          prgNum.style.fontFamily = "'JetBrains Mono', monospace";
+          prgNum.style.marginBottom = "4px";
+
+          const prgName = document.createElement("div");
+          prgName.id = `lib-name-${i}`;
+          prgName.innerText = "--------";
+          prgName.style.fontSize = "12px";
+          prgName.style.fontWeight = "bold";
+          prgName.style.color = "var(--theme-color)";
+          prgName.style.fontFamily = "'JetBrains Mono', monospace";
+          prgName.style.letterSpacing = "1px";
+
+          prgCard.appendChild(prgNum);
+          prgCard.appendChild(prgName);
+          libraryGrid.appendChild(prgCard);
+        }
+
+        updateAlgorithmVisualizer(0);
+
+        updateLocalPresetsUI();
+        initializeWebMIDI();
+      });
+
+      let midiAccessError = false;
+
+      function updateMidiConnectionStatus() {
+        const ind = document.getElementById("midi-status-indicator");
+        const txt = document.getElementById("midi-status-text");
+
+        let inState = inputPort ? inputPort.state : "disconnected";
+        let outState = outputPort ? outputPort.state : "disconnected";
+
+        if (inState === "connected" && outState === "connected") {
+          ind.style.backgroundColor = "#4ade80";
+          ind.style.boxShadow = "0 0 10px rgba(74, 222, 128, 0.5)";
+          txt.innerText = "CONNECTED";
+          txt.style.color = "#4ade80";
+        } else if (inState === "connected" || outState === "connected") {
+          ind.style.backgroundColor = "#eab308";
+          ind.style.boxShadow = "0 0 10px rgba(250, 204, 21, 0.5)";
+          txt.innerText = "PARTIAL";
+          txt.style.color = "#eab308";
+        } else {
+          if (
+            (txt.innerText === "CONNECTED" || txt.innerText === "PARTIAL") &&
+            !midiAccessError
+          ) {
+            log("Conexão MIDI com a MidiVerb 4 foi interrompida!", "warn");
+          }
+          ind.style.backgroundColor = "#ef4444";
+          ind.style.boxShadow = "0 0 10px rgba(239, 68, 68, 0.5)";
+          txt.innerText = "DISCONNECTED";
+          txt.style.color = "#ef4444";
+        }
+      }
+
+      function showSyncVeil(message = "SYNCING MIDI...") {
+        document.getElementById("sync-veil-text").innerText = message;
+        document.getElementById("sync-veil").style.display = "flex";
+      }
+
+      function hideSyncVeil() {
+        document.getElementById("sync-veil").style.display = "none";
+      }
+
+      async function initializeWebMIDI() {
+        if (navigator.requestMIDIAccess) {
+          try {
+            // Solicita sysex explicitamente para a MidiVerb 4
+            midiAccess = await navigator.requestMIDIAccess({ sysex: true });
+            populateDropdownPorts();
+            midiAccess.onstatechange = (e) => {
+              populateDropdownPorts();
+              updateMidiConnectionStatus();
+              if (e.port && e.port.state === "disconnected") {
+                log(`Porta MIDI desconectada: ${e.port.name}`, "warn");
+              }
+            };
+            log(
+              "Conectado na WebMIDI API. Aguardando seleção de devices em Setup MIDI.",
+              "sys",
+            );
+          } catch (err) {
+            midiAccessError = true;
+            log("Erro ao acessar permissões MIDI: " + err.message, "warn");
+          }
+        } else {
+          midiAccessError = true;
+          log(
+            "O seu navegador atual não suporta WebMIDI API! É altamente indicado utilizar o Google Chrome para esta aplicação funcionar.",
+            "warn",
+          );
+        }
+      }
+
+      function populateDropdownPorts() {
+        if (!midiAccess) return;
+
+        const inSelect = document.getElementById("midi-in");
+        const outSelect = document.getElementById("midi-out");
+
+        const currentInID = inSelect.value;
+        const currentOutID = outSelect.value;
+
+        inSelect.innerHTML =
+          '<option value="">(Selecione Interface de Entrada...)</option>';
+        outSelect.innerHTML =
+          '<option value="">(Selecione Interface de Saída...)</option>';
+
+        midiAccess.inputs.forEach((port) => {
+          inSelect.add(new Option(port.name, port.id));
+        });
+
+        midiAccess.outputs.forEach((port) => {
+          outSelect.add(new Option(port.name, port.id));
+        });
+
+        // Reestabelece a janela que outrora existia caso ainda plugado
+        if (currentInID) inSelect.value = currentInID;
+        if (currentOutID) outSelect.value = currentOutID;
+      }
+
+      function setActiveLibraryProgram(index) {
+        document.querySelectorAll(".lib-card").forEach((card, idx) => {
+          if (idx === index) {
+            card.classList.add("active");
+            card.style.background = "var(--active-bg)";
+            card.style.borderColor = "var(--active-border)";
+          } else {
+            card.classList.remove("active");
+            card.style.background = "#000";
+            card.style.borderColor = "#27272a";
+          }
+        });
+      }
+
+      function updateMidiChannel() {
+        const ch = parseInt(document.getElementById("midi-channel").value);
+        midiChannel = Math.max(0, Math.min(15, ch - 1)); // -1 por natureza Array do Hardware
+        log(
+          `Equipamento base re-roteado para Canal MIDI TX/RX: ${midiChannel + 1}`,
+          "sys",
+        );
+      }
+
+      function selectMidiIn(id) {
+        if (inputPort) {
+          inputPort.onmidimessage = null;
+        }
+        if (!id) {
+          inputPort = null;
+          updateMidiConnectionStatus();
+          return;
+        }
+        inputPort = midiAccess.inputs.get(id);
+        if (inputPort) {
+          inputPort.onmidimessage = handleIncomingMidi;
+          log(`Porta Inbound Anexada: ${inputPort.name}`, "sys");
+        }
+        updateMidiConnectionStatus();
+      }
+
+      function selectMidiOut(id) {
+        if (!id) {
+          outputPort = null;
+          updateMidiConnectionStatus();
+          return;
+        }
+        outputPort = midiAccess.outputs.get(id);
+        if (outputPort) {
+          log(`Porta Outbound Anexada: ${outputPort.name}`, "sys");
+        }
+        updateMidiConnectionStatus();
+      }
+
+      // Logger formatado
+      function log(msg, type = "sys") {
+        const consoleDiv = document.getElementById("console");
+        const d = new Date();
+        const time = d.toISOString().substr(11, 8);
+        let content = `<span class="time">[${time}]</span>`;
+
+        let logClass = "log-entry";
+        if (type === "rx") {
+          content += `<span class="rx">RECEIVE :: ${msg}</span>`;
+          logClass += " log-rx";
+        } else if (type === "tx") {
+          content += `<span class="tx">TRANSMIT :: ${msg}</span>`;
+          logClass += " log-tx";
+        } else if (type === "warn")
+          content += `<span class="warn">ALERTA :: ${msg}</span>`;
+        else content += `<span class="sys">SYS :: ${msg}</span>`;
+
+        const div = document.createElement("div");
+        div.className = logClass;
+        div.innerHTML = content;
+
+        consoleDiv.appendChild(div);
+        consoleDiv.scrollTop = consoleDiv.scrollHeight;
+      }
+
+      function hexStr(bytes) {
+        return Array.from(bytes)
+          .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
+          .join(" ");
+      }
+
+      function transmitSysExRaw(msgArray) {
+        if (!outputPort) {
+          alert(
+            "Atenção! Você precisa escolher uma rota [MIDI OUTPUT] no painel 1.",
+          );
+          return;
+        }
+        outputPort.send(msgArray);
+        log(hexStr(msgArray), "tx");
+      }
+
+      // Manipula todos os eventos entrantes da USB/Interface
+      function handleIncomingMidi(event) {
+        const dInfo = event.data;
+        // Escapa e ignora clock (F8) e Active Sensing (FE) para não inundar mem de log.
+        if (dInfo[0] === 0xfe || dInfo[0] === 0xf8) return;
+
+        // Validando Header SysEx Alesis (F0 00 00 0E 11 nn)
+        if (
+          dInfo[0] === 0xf0 &&
+          dInfo[1] === 0x00 &&
+          dInfo[2] === 0x00 &&
+          dInfo[3] === 0x0e &&
+          dInfo[4] === 0x11
+        ) {
+          log(hexStr(dInfo), "rx");
+
+          const sysExChannel = dInfo[5];
+          const sysExOpcode = dInfo[6];
+
+          if (sysExOpcode === 0x02) {
+            // Receive: Edit Buffer Dump (Opcode 02)
+            // Tamanho esperado = Header(7) + Payload Nibbles(50) + EOX(1) = 58
+            if (dInfo.length === 58) {
+              decodePayloadToBuffer(dInfo.slice(7, 57));
+              log("SysEx: Edit Buffer da MidiVerb processado.", "sys");
+            }
+          } else if (sysExOpcode === 0x04) {
+            // Receive: Single Program Dump (Opcode 04)
+            // Similar ao Edit Buffer mas inclui uma flag extra do Program Number no indice 7.
+            if (dInfo.length === 59) {
+              const presetIdentifier = dInfo[7];
+              decodePayloadToBuffer(dInfo.slice(8, 58));
+              log(
+                `SysEx: Program Local ${presetIdentifier} capturado p/ laboratório UI.`,
+                "sys",
+              );
+            }
+          } else if (sysExOpcode === 0x03) {
+            // Receive: All User Programs Dump (Opcode 03)
+            hideSyncVeil();
+            if (dInfo.length === 5384) {
+              currentBankData = new Uint8Array(dInfo);
+              log(
+                "SysEx: All User Programs Bank (5384 bytes) recebido com sucesso.",
+                "sys",
+              );
+              refreshLibraryGridFromBank();
+            } else {
+              log(
+                `SysEx: Dump All User Programs com tamanho inesperado (${dInfo.length} bytes).`,
+                "warn",
+              );
+            }
+          }
+        }
+      }
+
+      function refreshLibraryGridFromBank() {
+        if (!currentBankData) return;
+        if (currentBankData.length < 5384) return;
+
+        let cursor = 7;
+        for (let i = 0; i < 128; i++) {
+          let name = "";
+          let nameStart = cursor + 2;
+          for (let j = 0; j < 8; j++) {
+            let high = currentBankData[nameStart + j * 2];
+            let low = currentBankData[nameStart + j * 2 + 1];
+            let charCode = (high << 4) | low;
+            name +=
+              charCode >= 32 && charCode <= 126
+                ? String.fromCharCode(charCode)
+                : " ";
+          }
+          const nameEl = document.getElementById(`lib-name-${i}`);
+          if (nameEl) nameEl.innerText = name;
+          cursor += 42;
+        }
+      }
+
+      // Reflete no HTML os states guardados no Array Uint8 local
+      function refreshUIFromBuffer() {
+        // [Byte 0] Algorithm Code
+        document.getElementById("patch-config").value = currentEditBuffer[0];
+        updateAlgorithmVisualizer(currentEditBuffer[0]);
+
+        // [Byte 1-8] Human Name
+        let nameDump = "";
+        for (let i = 0; i < 8; i++) {
+          let charCode = currentEditBuffer[1 + i];
+          nameDump +=
+            charCode >= 32 && charCode <= 126
+              ? String.fromCharCode(charCode)
+              : " ";
+        }
+        document.getElementById("patch-name").value = nameDump;
+
+        // [Byte 9-24] Os 16 Sliders de parametros de engenharia abstrata
+        for (let i = 0; i < 16; i++) {
+          const valEngine = currentEditBuffer[9 + i];
+          const slider = document.getElementById(`slider-${i}`);
+          if (slider) slider.value = valEngine;
+          formatSliderDisplay(i, valEngine, currentEditBuffer[0]);
+        }
+      }
+
+      // -- Disparadores de Mutação e Interface (Realtime SysEx Tweaks) --
+
+      function onParameterSliderChange(index, viewValue) {
+        const internalValue = parseInt(viewValue);
+        currentEditBuffer[9 + index] = internalValue; // Transfere mutacao pro Buffer Array JS
+        formatSliderDisplay(index, internalValue, currentEditBuffer[0]); // Visual do slider
+        dispatchActiveBuffer(); // Dispara live!
+      }
+
+      function onNameChange() {
+        // Garantindo estrito range de string ascii de 8 slots
+        const formatString = document
+          .getElementById("patch-name")
+          .value.padEnd(8, " ")
+          .substring(0, 8);
+        for (let i = 0; i < 8; i++) {
+          currentEditBuffer[1 + i] = formatString.charCodeAt(i);
+        }
+        dispatchActiveBuffer();
+      }
+
+      function onConfigChange() {
+        const val = parseInt(document.getElementById("patch-config").value);
+        currentEditBuffer[0] = val;
+        updateAlgorithmVisualizer(val);
+        dispatchActiveBuffer();
+      }
+
+      // Monta o Byte Array SysEx completo reníblizando a payload centralizada
+      let dispatchTimeout = null;
+      let liveSyncEnabled = true;
+
+      function toggleLiveSync() {
+        liveSyncEnabled = document.getElementById("live-sync-toggle").checked;
+        const btn = document.getElementById("send-changes-btn");
+        if (liveSyncEnabled) {
+          btn.style.display = "none";
+          // If enabled, force sync immediately just in case
+          forceDispatchBuffer();
+          log("Live Sync: Ativado.", "sys");
+        } else {
+          btn.style.display = "block";
+          log("Live Sync: Desativado.", "sys");
+        }
+      }
+
+      function forceDispatchBuffer() {
+        const activeNibbles = encodeBufferToPayload();
+        const messageSys = new Uint8Array(8 + 50); // Estrutura padrao 58
+        messageSys.set([0xf0, 0x00, 0x00, 0x0e, 0x11, midiChannel, 0x02]); // Header Opcode 02
+        messageSys.set(activeNibbles, 7); // Payload acena indice 7
+        messageSys[57] = 0xf7; // EOX End Byte no slot 57
+
+        transmitSysExRaw(messageSys);
+        log("Edit Buffer: Transmitido manualmente.", "sys");
+      }
+
+      function dispatchActiveBuffer() {
+        if (!liveSyncEnabled) return;
+
+        // Throttled MIDI dispatch to avoid queue choking
+        if (dispatchTimeout) return;
+
+        dispatchTimeout = setTimeout(() => {
+          const activeNibbles = encodeBufferToPayload();
+          const messageSys = new Uint8Array(8 + 50); // Estrutura padrao 58
+          messageSys.set([0xf0, 0x00, 0x00, 0x0e, 0x11, midiChannel, 0x02]); // Header Opcode 02
+          messageSys.set(activeNibbles, 7); // Payload acena indice 7
+          messageSys[57] = 0xf7; // EOX End Byte no slot 57
+
+          transmitSysExRaw(messageSys);
+
+          dispatchTimeout = null;
+        }, 30); // ~33Hz max dispatch rate
+      }
+
+      // -- Disparadores Básicos Librarian System --
+
+      function requestEditBuffer() {
+        // Requisita dump do setup visual da máquina
+        transmitSysExRaw(
+          new Uint8Array([
+            0xf0,
+            0x00,
+            0x00,
+            0x0e,
+            0x11,
+            midiChannel,
+            0x42,
+            0xf7,
+          ]),
+        );
+      }
+
+      function requestSingleProgram() {
+        const uProg = prompt(
+          "Qual Programa da USER Bank deseja visualizar na tela (0-127)?",
+          "0",
+        );
+        if (uProg !== null && uProg !== "") {
+          const prV = parseInt(uProg);
+          if (prV >= 0 && prV <= 127) {
+            // Envia Opcode Request de Single Program
+            transmitSysExRaw(
+              new Uint8Array([
+                0xf0,
+                0x00,
+                0x00,
+                0x0e,
+                0x11,
+                midiChannel,
+                0x44,
+                prV,
+                0xf7,
+              ]),
+            );
+          } else {
+            alert("Error! Limite exigido: valores variados de 0 a 127");
+          }
+        }
+      }
+
+      function storeProgram() {
+        const uProg = prompt(
+          "Salvar estado dos botões localmente no Programa do USER Bank (0-127)?\n\rATENÇÃO: Este passo é destrutivo nativamente.",
+          "0",
+        );
+        if (uProg !== null && uProg !== "") {
+          const prV = parseInt(uProg);
+          if (prV >= 0 && prV <= 127) {
+            // Antes do Store, garante forçar Dump em Realtime p/ segurança total que a máquina reflete 1 pra 1 a Tela UI.
+            dispatchActiveBuffer();
+            // Atraso síncrono para os hardwares antigos absorverem o sysex antecessor
+            setTimeout(() => {
+              transmitSysExRaw(
+                new Uint8Array([
+                  0xf0,
+                  0x00,
+                  0x00,
+                  0x0e,
+                  0x11,
+                  midiChannel,
+                  0x05,
+                  prV,
+                  0xf7,
+                ]),
+              );
+              log(`Comando [Store] emitido ao User Preset [${prV}]!`, "sys");
+            }, 80);
+          }
+        }
+      }
+
+      function requestAllUserPrograms() {
+        showSyncVeil("RECEIVING BANK... (5KB)");
+        transmitSysExRaw(
+          new Uint8Array([
+            0xf0,
+            0x00,
+            0x00,
+            0x0e,
+            0x11,
+            midiChannel,
+            0x43,
+            0xf7,
+          ]),
+        );
+        // Timeout de fallback para destravar o app se a maquina nao responder
+        setTimeout(hideSyncVeil, 4000);
+      }
+
+      function loadBankFromFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const arrayBuffer = e.target.result;
+          const bytes = new Uint8Array(arrayBuffer);
+          if (bytes[0] === 0xf0 && bytes[bytes.length - 1] === 0xf7) {
+            currentBankData = bytes;
+            log(
+              `Banco carregado do arquivo local. Tamanho: ${bytes.length} bytes.`,
+              "sys",
+            );
+            refreshLibraryGridFromBank();
+          } else {
+            alert("Arquivo SysEx inválido ou corrompido!");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      function saveBankToFile() {
+        if (!currentBankData || currentBankData.length === 0) {
+          alert(
+            "Nenhum banco carregado na memória. Recupere da MidiVerb ou carregue um arquivo primeiro.",
+          );
+          return;
+        }
+        const blob = new Blob([currentBankData], {
+          type: "application/octet-stream",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "midiverb4_user_bank.syx";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function sendBankToDevice() {
+        if (!currentBankData || currentBankData.length === 0) {
+          alert("Nenhum banco carregado na memória para transmitir.");
+          return;
+        }
+        showSyncVeil("TRANSMITTING BANK... DO NOT DISCONNECT.");
+        setTimeout(() => {
+          transmitSysExRaw(currentBankData);
+          log(
+            "Opcode 03: Transmissão do Banco Inteiro de Usuário finalizada.",
+            "sys",
+          );
+          setTimeout(hideSyncVeil, 1000);
+        }, 100);
+      }
+
+      // -- Local Storage and JSON Library Functions --
+
+      const LOCAL_PRESETS_KEY = "midiverb4_local_presets";
+
+      function getLocalPresets() {
+        try {
+          return JSON.parse(localStorage.getItem(LOCAL_PRESETS_KEY)) || {};
+        } catch(e) {
+          return {};
+        }
+      }
+
+      function saveLocalPresets(presets) {
+        localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets));
+        updateLocalPresetsUI();
+      }
+
+      function updateLocalPresetsUI() {
+        const select = document.getElementById("local-presets-select");
+        if (!select) return;
+        const presets = getLocalPresets();
+        
+        select.innerHTML = '<option value="">-- Local Saved Presets --</option>';
+        for (const name in presets) {
+          const opt = document.createElement("option");
+          opt.value = name;
+          opt.innerText = name;
+          select.appendChild(opt);
+        }
+      }
+
+      function saveToLocalLibrary() {
+        let nameDump = "";
+        for (let i = 0; i < 8; i++) {
+          let charCode = currentEditBuffer[1 + i];
+          nameDump += (charCode >= 32 && charCode <= 126) ? String.fromCharCode(charCode) : " ";
+        }
+        nameDump = nameDump.trim();
+        
+        const presetName = prompt("Save Local Preset As:", nameDump || "My Preset");
+        if (!presetName) return;
+        
+        const presets = getLocalPresets();
+        if (presets[presetName] && !confirm(`Preset '${presetName}' já existe. Deseja substituí-lo?`)) {
+            return;
+        }
+
+        presets[presetName] = Array.from(currentEditBuffer);
+        saveLocalPresets(presets);
+        document.getElementById("local-presets-select").value = presetName;
+        log(`Local preset '${presetName}' salvo no navegador.`, "sys");
+      }
+
+      function loadFromLocalLibrary(name) {
+        if (!name) return;
+        const presets = getLocalPresets();
+        if (presets[name]) {
+          currentEditBuffer = new Uint8Array(presets[name]);
+          refreshUIFromBuffer();
+          dispatchActiveBuffer();
+          log(`Local preset '${name}' carregado.`, "sys");
+        }
+      }
+
+      function deleteLocalLibraryPreset() {
+        const select = document.getElementById("local-presets-select");
+        const name = select.value;
+        if (!name) return;
+        
+        if (confirm(`Excluir preset local '${name}'?`)) {
+          const presets = getLocalPresets();
+          delete presets[name];
+          saveLocalPresets(presets);
+          log(`Local preset '${name}' deletado.`, "sys");
+        }
+      }
+
+      function exportEditBufferJSON() {
+        const data = Array.from(currentEditBuffer);
+        let nameDump = "";
+        for (let i = 0; i < 8; i++) {
+          let charCode = currentEditBuffer[1 + i];
+          nameDump += (charCode >= 32 && charCode <= 126) ? String.fromCharCode(charCode) : " ";
+        }
+        nameDump = nameDump.trim() || "patch";
+        
+        const blob = new Blob([JSON.stringify({ name: nameDump, buffer: data }, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `midiverb4_${nameDump.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function importEditBufferJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            if (parsed && parsed.buffer && parsed.buffer.length === 25) {
+              currentEditBuffer = new Uint8Array(parsed.buffer);
+              refreshUIFromBuffer();
+              dispatchActiveBuffer();
+              
+              let importedName = parsed.name || "Imported";
+              const presets = getLocalPresets();
+              presets[importedName] = parsed.buffer;
+              saveLocalPresets(presets);
+              
+              document.getElementById("local-presets-select").value = importedName;
+              log(`Patch carregado do JSON: ${importedName}`, "sys");
+            } else {
+              alert("Formato JSON de patch inválido.");
+            }
+          } catch(err) {
+            alert("Falha ao ler o arquivo JSON.");
+          }
+          event.target.value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      // -- Midi Controller Classico: Program Change e MSB/LSB Bank Change --
+
+      function sendProgramChange() {
+        if (!outputPort) return;
+        const targetBank = parseInt(
+          document.getElementById("bank-select").value,
+        );
+        const targetPc = parseInt(document.getElementById("pc-select").value);
+
+        // Envia MIDI puro de banco selecionado (CC 0 = Controller Midi 0)
+        outputPort.send([0xb0 | midiChannel, 0, targetBank]);
+        // Em seguida envia a base nativa de program Change
+        outputPort.send([0xc0 | midiChannel, targetPc]);
+
+        log(
+          `PC Convencional Enviado [Bank: ${targetBank ? "User (1)" : "Preset (0)"} | Prog: ${targetPc}]`,
+          "tx",
+        );
+      }
+    </script>
+  </body>
+</html>
